@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { rsvpSchema } from "@/lib/validation";
+
+const basePayload = {
+  guestName: "Rakesh Mehta and Family",
+  phone: "+91 98765 43210",
+  guestCount: 4,
+  status: "attending" as const,
+  eventIds: ["11111111-1111-4111-8111-111111111111"],
+  notes: "",
+  turnstileToken: "test-token",
+};
+
+describe("RSVP validation", () => {
+  it("normalizes declined responses so they cannot register guests or events", () => {
+    const result = rsvpSchema.parse({ ...basePayload, status: "declined" });
+    expect(result.guestCount).toBe(0);
+    expect(result.eventIds).toEqual([]);
+  });
+
+  it("rejects non-phone text", () => {
+    expect(rsvpSchema.safeParse({ ...basePayload, phone: "not a phone" }).success).toBe(false);
+  });
+
+  it("supports larger family invitations up to thirty guests", () => {
+    expect(rsvpSchema.safeParse({ ...basePayload, guestCount: 30 }).success).toBe(true);
+    expect(rsvpSchema.safeParse({ ...basePayload, guestCount: 31 }).success).toBe(false);
+  });
+
+  it("trims guest names", () => {
+    const result = rsvpSchema.parse({ ...basePayload, guestName: "  Rakesh Mehta  " });
+    expect(result.guestName).toBe("Rakesh Mehta");
+  });
+});
