@@ -358,7 +358,9 @@
     .contact-card { grid-template-columns: 42px 1fr auto; }
     .avatar { width: 42px; height: 42px; }
     .two-columns, .event-choices { grid-template-columns: 1fr; }
-    .blessing-grid, .moderation-grid { grid-template-columns: 1fr; }
+    .moderation-grid { grid-template-columns: 1fr; }
+    .blessing-grid { display: flex; margin-right: -12px; padding: 2px 12px 10px 2px; gap: 12px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-padding-inline: 2px; scroll-snap-type: x mandatory; scrollbar-color: rgb(125 82 118 / 45%) transparent; scrollbar-width: thin; }
+    .blessing-card { min-height: 190px; flex: 0 0 min(82vw, 420px); scroll-snap-align: start; scroll-snap-stop: always; }
     .rsvp-form { padding: 18px; }
     .guest-pass { padding: 21px; }
     .admin-header { align-items: flex-start; flex-direction: column; padding: 28px 20px; }

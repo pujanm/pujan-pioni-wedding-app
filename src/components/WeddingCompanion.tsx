@@ -574,7 +574,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
             </div>
             {blessings.length ? (
               <>
-                <div className="blessing-grid">
+                <div className="blessing-grid" role="region" aria-label="Guest blessings" tabIndex={0}>
                   {blessings.map((blessing) => (
                     <article className="blessing-card" key={blessing.id}>
                       <span aria-hidden="true">“</span>
