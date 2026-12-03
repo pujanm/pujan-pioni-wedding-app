@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Turnstile } from "@/components/Turnstile";
 import { HOSPITALITY_CONTACTS, VENUE } from "@/lib/constants";
@@ -534,7 +535,10 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
       <footer className="site-footer">
         <p>With love, the Mehta & Karangia families</p>
         <span>Made for a joyful, seamless celebration</span>
-        <button type="button" onClick={() => { navigator.clipboard.writeText(window.location.href).then(() => { setNotice("Page link copied"); window.setTimeout(() => setNotice(""), 1800); }).catch(() => undefined); }}>Share companion</button>
+        <div className="footer-actions">
+          <button type="button" onClick={() => { navigator.clipboard.writeText(window.location.href).then(() => { setNotice("Page link copied"); window.setTimeout(() => setNotice(""), 1800); }).catch(() => undefined); }}>Share companion</button>
+          <Link href="/admin">Admin</Link>
+        </div>
         {notice && <small role="status">{notice}</small>}
       </footer>
     </main>

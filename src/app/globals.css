@@ -217,7 +217,8 @@
   .site-footer { position: relative; display: grid; min-height: 180px; place-content: center; padding: 36px 20px; border-top: 1px solid var(--border); background: var(--plum-pale); text-align: center; }
   .site-footer p { color: var(--plum); font-family: var(--serif); font-size: 1.4rem; font-style: italic; }
   .site-footer span { margin-top: 5px; color: var(--muted); font-size: .68rem; }
-  .site-footer button { min-height: 44px; margin-top: 14px; border: 0; background: none; color: var(--plum); font-size: .7rem; font-weight: 700; text-decoration: underline; }
+  .footer-actions { display: flex; align-items: center; justify-content: center; margin-top: 12px; gap: 8px; }
+  .site-footer .footer-actions button, .site-footer .footer-actions a { display: inline-flex; min-height: 44px; align-items: center; padding: 8px 10px; border: 0; background: none; color: var(--plum); font-size: .7rem; font-weight: 700; text-decoration: underline; }
   .site-footer small { color: var(--success); }
 
   .offline-page, .admin-login { display: grid; min-height: 100vh; padding: 24px; place-items: center; background: radial-gradient(circle at 50% 10%, var(--plum-soft), transparent 45%), var(--ivory); }
@@ -298,8 +299,9 @@
   td:first-child { color: var(--ink); font-weight: 650; }
   .table-subtext { display: block; margin-top: 3px; color: var(--muted); font-size: .6rem; font-weight: 500; }
   td button { min-height: 36px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: white; color: var(--plum); font-size: .65rem; font-weight: 700; }
-  .table-actions { display: flex; min-width: 190px; gap: 6px; }
+  .table-actions { display: flex; min-width: 280px; gap: 6px; }
   .table-actions button:first-child { border-color: var(--plum); background: var(--plum); color: white; }
+  .table-actions .danger-button { border-color: rgb(155 52 74 / 28%); color: var(--danger); }
   .status-pill { display: inline-flex; padding: 4px 7px; border-radius: 999px; font-size: .6rem; font-weight: 750; text-transform: capitalize; }
   .status-pill.enabled { background: #e6f5ed; color: var(--success); }
   .status-pill.disabled { background: #f7e8ec; color: var(--danger); }

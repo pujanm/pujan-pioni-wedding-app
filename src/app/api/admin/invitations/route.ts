@@ -10,6 +10,10 @@ const invitationUpdateSchema = z.union([
   z.object({ id: z.uuid(), enabled: z.boolean() }),
   z.object({ id: z.uuid(), regenerate: z.literal(true) }),
 ]);
+const invitationDeleteSchema = z.object({
+  id: z.uuid(),
+  confirmation: z.literal("DELETE"),
+});
 
 function invitationLink(request: NextRequest, token: string) {
   const configuredOrigin = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
@@ -81,4 +85,38 @@ export async function PATCH(request: NextRequest) {
     .single();
   if (error || !data) return apiError("Unable to update invitation.", 500);
   return noStoreJson({ invitation: data });
+}
+
+export async function DELETE(request: NextRequest) {
+  if (!(await requireAdmin(request))) return apiError("Administrator access required.", 401);
+
+  const parsed = invitationDeleteSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return apiError("Type DELETE to confirm permanent removal.");
+
+  const supabase = createServiceClient();
+  const { data: invitation, error: lookupError } = await supabase
+    .from("invitations")
+    .select("id, guest_name")
+    .eq("id", parsed.data.id)
+    .maybeSingle();
+  if (lookupError) return apiError("Unable to verify the invitation.", 500);
+  if (!invitation) return apiError("Invitation not found.", 404);
+
+  const { count: rsvpCount, error: countError } = await supabase
+    .from("rsvps")
+    .select("id", { count: "exact", head: true })
+    .eq("invitation_id", invitation.id);
+  if (countError) return apiError("Unable to verify related RSVP data.", 500);
+
+  const { error: deleteError } = await supabase
+    .from("invitations")
+    .delete()
+    .eq("id", invitation.id);
+  if (deleteError) return apiError("Unable to delete the invitation.", 500);
+
+  return noStoreJson({
+    deleted: true,
+    guestName: invitation.guest_name,
+    deletedRsvps: rsvpCount ?? 0,
+  });
 }

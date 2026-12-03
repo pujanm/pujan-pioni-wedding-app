@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { rsvpSchema } from "@/lib/validation";
 
 const basePayload = {
-  guestName: "Rakesh Mehta and Family",
+  guestName: "Rajesh Mehta and Family",
   phone: "+91 98765 43210",
   guestCount: 4,
   status: "attending" as const,
@@ -28,7 +28,7 @@ describe("RSVP validation", () => {
   });
 
   it("trims guest names", () => {
-    const result = rsvpSchema.parse({ ...basePayload, guestName: "  Rakesh Mehta  " });
-    expect(result.guestName).toBe("Rakesh Mehta");
+    const result = rsvpSchema.parse({ ...basePayload, guestName: "  Rajesh Mehta  " });
+    expect(result.guestName).toBe("Rajesh Mehta");
   });
 });

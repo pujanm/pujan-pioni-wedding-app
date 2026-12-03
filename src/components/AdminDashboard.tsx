@@ -131,6 +131,12 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
   }), [events, rsvps]);
 
   useEffect(() => {
+    const authError = new URLSearchParams(window.location.search).get("authError");
+    if (authError) {
+      window.queueMicrotask(() => setLoginError(authError));
+      window.history.replaceState({}, "", "/admin");
+    }
+
     const client = getBrowserSupabaseClient();
     if (!client) return;
     client.auth.getSession().then(({ data }) => {
@@ -261,6 +267,29 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
     }
   }
 
+  async function deleteInvitation(invitation: InvitationRow) {
+    const confirmation = window.prompt(
+      `Permanently delete ${invitation.guest_name} and its saved RSVP? Type DELETE to continue.`,
+    );
+    if (confirmation !== "DELETE") return;
+
+    setPageError("");
+    try {
+      const result = await adminFetch<{ deletedRsvps: number }>("/api/admin/invitations", {
+        method: "DELETE",
+        body: JSON.stringify({ id: invitation.id, confirmation }),
+      });
+      setNewLink("");
+      setNewLinkLabel("");
+      await loadSection();
+      window.alert(
+        `Deleted ${invitation.guest_name}${result.deletedRsvps ? ` and ${result.deletedRsvps} related RSVP` : ""}.`,
+      );
+    } catch (requestError) {
+      setPageError(requestError instanceof Error ? requestError.message : "Unable to delete invitation.");
+    }
+  }
+
   function exportRsvps() {
     const safeCell = (value: string | number) => {
       let text = String(value);
@@ -376,12 +405,12 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
           <section>
             <div className="admin-section-heading"><div><p className="section-kicker">Personal guest links</p><h2>Invitations</h2><p>Links are stored as secure hashes. A lost link can be replaced, which immediately invalidates the previous one.</p></div></div>
             <form className="invitation-creator" onSubmit={createInvitation}>
-              <label><span>Guest / family name</span><input name="guestName" required minLength={2} maxLength={120} placeholder="Rakesh Mehta and Family" /></label>
+              <label><span>Guest / family name</span><input name="guestName" required minLength={2} maxLength={120} placeholder="Rajesh Mehta and Family" /></label>
               <label><span>Maximum party size</span><input name="maxPartySize" type="number" min="1" max="30" defaultValue="6" required /></label>
               <button className="primary-button" type="submit">Generate private link</button>
             </form>
             {newLink && <div className="generated-link"><div><strong>Private link for {newLinkLabel}</strong><p>{newLink}</p><small>Copy it now. Replacing this link later will invalidate this version.</small></div><button type="button" onClick={() => navigator.clipboard.writeText(newLink)}>Copy link</button></div>}
-            <div className="admin-table-wrap"><table><thead><tr><th>Guest</th><th>Party</th><th>Status</th><th>Last opened</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{invitations.map((invitation) => <tr key={invitation.id}><td>{invitation.guest_name}</td><td>{invitation.max_party_size}</td><td><span className={`status-pill ${invitation.enabled ? "enabled" : "disabled"}`}>{invitation.enabled ? "Enabled" : "Disabled"}</span></td><td>{invitation.last_used_at ? new Date(invitation.last_used_at).toLocaleString() : "Not yet"}</td><td><div className="table-actions"><button type="button" onClick={() => replaceInvitationLink(invitation)}>Replace & copy link</button><button type="button" onClick={() => toggleInvitation(invitation)}>{invitation.enabled ? "Disable" : "Enable"}</button></div></td></tr>)}</tbody></table></div>
+            <div className="admin-table-wrap"><table><thead><tr><th>Guest</th><th>Party</th><th>Status</th><th>Last opened</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{invitations.map((invitation) => <tr key={invitation.id}><td>{invitation.guest_name}</td><td>{invitation.max_party_size}</td><td><span className={`status-pill ${invitation.enabled ? "enabled" : "disabled"}`}>{invitation.enabled ? "Enabled" : "Disabled"}</span></td><td>{invitation.last_used_at ? new Date(invitation.last_used_at).toLocaleString() : "Not yet"}</td><td><div className="table-actions"><button type="button" onClick={() => replaceInvitationLink(invitation)}>Replace & copy link</button><button type="button" onClick={() => toggleInvitation(invitation)}>{invitation.enabled ? "Disable" : "Enable"}</button><button className="danger-button" type="button" onClick={() => deleteInvitation(invitation)}>Delete</button></div></td></tr>)}</tbody></table></div>
           </section>
         )}
 

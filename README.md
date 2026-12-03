@@ -89,6 +89,7 @@ Detailed tabs let an administrator:
 - Generate private family links and set maximum party sizes
 - Replace and copy a lost invitation link; replacement immediately invalidates the old link without deleting its RSVP
 - Disable a link if it is shared unexpectedly
+- Permanently delete an invitation and its related RSVP after typing `DELETE`
 - View RSVP phone numbers, selected events, notes, and update times
 - See per-event guest and family totals with expandable attending-family lists
 - Search by guest name or phone and filter by response or event
