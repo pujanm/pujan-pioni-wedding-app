@@ -71,6 +71,8 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
   const [editingRsvp, setEditingRsvp] = useState(false);
   const [confirmation, setConfirmation] = useState<SavedRsvp | null>(null);
   const [blessings, setBlessings] = useState<PublicBlessing[]>([]);
+  const [blessingsLoading, setBlessingsLoading] = useState(false);
+  const [blessingsHasMore, setBlessingsHasMore] = useState(false);
 
   const guestFeaturesAvailable = inviteState === "valid" || !backendConfigured;
 
@@ -185,11 +187,32 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
   }, [backendConfigured]);
 
   useEffect(() => {
-    fetch("/api/blessings", { cache: "no-store" })
-      .then((response) => readJson<{ blessings: PublicBlessing[] }>(response))
-      .then(({ blessings: approved }) => setBlessings(approved))
+    fetch("/api/blessings?limit=12&offset=0", { cache: "no-store" })
+      .then((response) => readJson<{ blessings: PublicBlessing[]; hasMore: boolean }>(response))
+      .then(({ blessings: approved, hasMore }) => {
+        setBlessings(approved);
+        setBlessingsHasMore(hasMore);
+      })
       .catch(() => undefined);
   }, []);
+
+  async function loadMoreBlessings() {
+    if (blessingsLoading || !blessingsHasMore) return;
+    setBlessingsLoading(true);
+    try {
+      const response = await fetch(`/api/blessings?limit=12&offset=${blessings.length}`, { cache: "no-store" });
+      const result = await readJson<{ blessings: PublicBlessing[]; hasMore: boolean }>(response);
+      setBlessings((current) => {
+        const known = new Set(current.map((item) => item.id));
+        return [...current, ...result.blessings.filter((item) => !known.has(item.id))];
+      });
+      setBlessingsHasMore(result.hasMore);
+    } catch {
+      setBlessingsHasMore(false);
+    } finally {
+      setBlessingsLoading(false);
+    }
+  }
 
   function switchTab(tab: Tab) {
     setActiveTab(tab);
@@ -550,15 +573,18 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
               <p>Messages guests have chosen to share with everyone.</p>
             </div>
             {blessings.length ? (
-              <div className="blessing-grid">
-                {blessings.map((blessing) => (
-                  <article className="blessing-card" key={blessing.id}>
-                    <span aria-hidden="true">“</span>
-                    <p>{blessing.message}</p>
-                    <footer>{blessing.guestName}</footer>
-                  </article>
-                ))}
-              </div>
+              <>
+                <div className="blessing-grid">
+                  {blessings.map((blessing) => (
+                    <article className="blessing-card" key={blessing.id}>
+                      <span aria-hidden="true">“</span>
+                      <p>{blessing.message}</p>
+                      <footer>{blessing.guestName}</footer>
+                    </article>
+                  ))}
+                </div>
+                {blessingsHasMore && <button className="blessings-more" type="button" onClick={() => void loadMoreBlessings()} disabled={blessingsLoading}>{blessingsLoading ? "Loading blessings…" : "Show more blessings"}</button>}
+              </>
             ) : <p className="blessings-empty">Guest blessings will appear here as people respond.</p>}
         </div>
       </div>
