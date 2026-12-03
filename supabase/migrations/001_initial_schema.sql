@@ -136,7 +136,7 @@ insert into public.events (
     '2027-02-04 22:00:00+05:30',
     'Main Assembly Hall · BAPS Mandir, Sarangpur',
     'Festive Indian Ethnic · Plum, Maroon or Gold',
-    'Satvik dinner from 6:30 PM at the Bhojanalaya',
+    'Sattvik dinner from 6:30 PM at the Bhojanalaya',
     'An evening of devotional bhajans, kirtans, and musical offerings.',
     20
   ),
@@ -160,7 +160,7 @@ insert into public.events (
     '2027-02-05 21:30:00+05:30',
     'Vivah Mandap · BAPS Mandir, Sarangpur',
     'Traditional Wedding Finery',
-    'Grand satvik wedding feast and sweets counter',
+    'Grand sattvik wedding feast and sweets counter',
     'Jaan Prasthan followed by Varmala, Hast Melap, and Saptapadi.',
     40
   )

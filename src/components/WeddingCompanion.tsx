@@ -354,7 +354,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
             <div>
               <p className="section-kicker">Your celebration guide</p>
               <h2>Schedule & Dining</h2>
-              <p>Live ceremony timings, attire, and satvik menus.</p>
+              <p>Live ceremony timings, attire, and sattvik menus.</p>
             </div>
             {backendConfigured && <span className="live-badge"><i /> Live</span>}
           </div>
@@ -444,7 +444,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
               <p className="card-label">Mandir campus</p>
               <h3>A few notes</h3>
               <ul>
-                <li>All meals are pure satvik, with no onion, garlic, and asafoetida.</li>
+                <li>All meals are pure sattvik, with no onion, garlic, and asafoetida.</li>
                 <li>Modest traditional attire is requested on campus.</li>
               </ul>
             </article>

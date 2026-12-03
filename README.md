@@ -5,7 +5,7 @@ A deployable, mobile-first wedding PWA for the February 4–5, 2027 celebration 
 ## Included
 
 - Installable PWA with offline access to previously opened public pages
-- Public schedule, satvik dining menus, attire, travel, and hospitality details
+- Public schedule, sattvik dining menus, attire, travel, and hospitality details
 - Live schedule refresh every 60 seconds
 - Private family invitation links
 - RSVP validation, duplicate-safe updates, and durable digital guest passes that reload from the invitation link
