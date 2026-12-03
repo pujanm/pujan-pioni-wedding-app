@@ -29,7 +29,15 @@ type SavedRsvp = {
   guestName: string;
   phone: string;
   notes: string;
+  shareBlessing: boolean;
   savedAt: string;
+};
+
+type PublicBlessing = {
+  id: string;
+  guestName: string;
+  message: string;
+  updatedAt: string;
 };
 
 function dateKey(iso: string) {
@@ -65,6 +73,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
   const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
   const [editingRsvp, setEditingRsvp] = useState(false);
   const [confirmation, setConfirmation] = useState<SavedRsvp | null>(null);
+  const [blessings, setBlessings] = useState<PublicBlessing[]>([]);
 
   const guestFeaturesAvailable = inviteState === "valid" || !backendConfigured;
 
@@ -128,6 +137,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
               guestCount: number;
               eventIds: string[];
               notes: string;
+              shareBlessing: boolean;
               savedAt: string;
             }
           }>(response))
@@ -144,6 +154,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
               guestCount: rsvp.guestCount,
               eventIds: rsvp.eventIds,
               notes: rsvp.notes,
+              shareBlessing: rsvp.shareBlessing,
               savedAt: rsvp.savedAt,
             });
             setEditingRsvp(false);
@@ -175,6 +186,13 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [backendConfigured]);
+
+  useEffect(() => {
+    fetch("/api/blessings", { cache: "no-store" })
+      .then((response) => readJson<{ blessings: PublicBlessing[] }>(response))
+      .then(({ blessings: approved }) => setBlessings(approved))
+      .catch(() => undefined);
+  }, []);
 
   function switchTab(tab: Tab) {
     setActiveTab(tab);
@@ -211,6 +229,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
       status: rsvpStatus,
       eventIds: rsvpStatus === "attending" ? selectedEventIds : [],
       notes: String(formData.get("notes") ?? "").trim(),
+      shareBlessing: formData.get("shareBlessing") === "on",
       turnstileToken: rsvpTurnstile,
     };
 
@@ -223,6 +242,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
         guestName: payload.guestName,
         phone: payload.phone,
         notes: payload.notes,
+        shareBlessing: payload.shareBlessing && Boolean(payload.notes),
         savedAt: new Date().toISOString(),
       });
       setEditingRsvp(false);
@@ -251,6 +271,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
         guestName: payload.guestName,
         phone: payload.phone,
         notes: payload.notes,
+        shareBlessing: payload.shareBlessing && Boolean(payload.notes),
         savedAt: result.savedAt,
       });
       setEditingRsvp(false);
@@ -489,6 +510,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
                   <div><small>Guest / family</small><strong>{confirmation.guestName}</strong></div>
                   <div className="pass-grid"><div><small>Response</small><strong>{confirmation.status === "attending" ? "Joyfully attending" : "Unable to attend"}</strong></div><div><small>Party size</small><strong>{confirmation.status === "attending" ? confirmation.guestCount : "—"}</strong></div></div>
                   {confirmation.status === "attending" && <div><small>Registered events</small><div className="pass-tags">{events.filter((item) => confirmation.eventIds.includes(item.id)).map((item) => <span key={item.id}>{item.title}</span>)}</div></div>}
+                {confirmation.shareBlessing && confirmation.notes && <div><small>Blessing</small><strong className="pass-blessing">Shared on the blessings wall</strong></div>}
                 </div>
                 <div className="pass-footer"><span>Saved {new Date(confirmation.savedAt).toLocaleString("en-IN")}</span><button type="button" onClick={() => setEditingRsvp(true)}>Edit RSVP</button></div>
               </article>
@@ -519,14 +541,34 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
                   </>
                 )}
 
-                <label><span>Arrival, stay notes, or blessings <em>Optional</em></span><textarea name="notes" rows={3} maxLength={1000} defaultValue={confirmation?.notes ?? ""} placeholder="Arrival time, room requirements, or a message for the couple…" /></label>
+                <label><span>Blessing or message for the couple <em>Optional</em></span><textarea name="notes" rows={3} maxLength={1000} defaultValue={confirmation?.notes ?? ""} placeholder="Share your blessings and warm wishes…" /></label>
+                <label className="blessing-consent"><input name="shareBlessing" type="checkbox" defaultChecked={confirmation?.shareBlessing ?? false} /><span>I am happy for my family name and this message to appear on the public blessings wall after approval.</span></label>
                 {backendConfigured && <Turnstile key={rsvpTurnstileKey} onVerify={setRsvpTurnstile} onExpire={() => setRsvpTurnstile("")} />}
                 {rsvpError && <p className="form-message error-message" role="alert">{rsvpError}</p>}
-                <button className="primary-button submit-button" type="submit" disabled={rsvpSubmitting}>{rsvpSubmitting ? "Saving your RSVP…" : rsvpStatus === "attending" ? "Confirm RSVP & generate pass" : "Send our response"}</button>
+                <button className="primary-button submit-button" type="submit" disabled={rsvpSubmitting || (backendConfigured && !rsvpTurnstile)}>{rsvpSubmitting ? "Saving your RSVP…" : rsvpStatus === "attending" ? "Confirm RSVP & generate pass" : "Send our response"}</button>
                 <p className="privacy-note">Your contact details are used only for wedding hospitality and are never shown on the public site.</p>
               </form>
             </>
           )}
+
+          <div className="blessings-wall">
+            <div className="section-heading compact">
+              <p className="section-kicker">Words from loved ones</p>
+              <h3>Blessings for Pujan & Pioni</h3>
+              <p>Messages guests have chosen to share with everyone.</p>
+            </div>
+            {blessings.length ? (
+              <div className="blessing-grid">
+                {blessings.map((blessing) => (
+                  <article className="blessing-card" key={blessing.id}>
+                    <span aria-hidden="true">“</span>
+                    <p>{blessing.message}</p>
+                    <footer>{blessing.guestName}</footer>
+                  </article>
+                ))}
+              </div>
+            ) : <p className="blessings-empty">Guest blessings will appear here as people respond.</p>}
+          </div>
         </section>
       </div>
 

@@ -25,5 +25,6 @@ export type RsvpPayload = {
   status: "attending" | "declined";
   eventIds: string[];
   notes: string;
+  shareBlessing: boolean;
   turnstileToken: string;
 };

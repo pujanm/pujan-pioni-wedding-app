@@ -14,6 +14,7 @@ A deployable, mobile-first wedding PWA for the February 4–5, 2027 celebration 
 - `/admin` overview with schedule, invitation, RSVP, and expected-guest totals
 - Administrator controls for event times, menus, venues, attire, descriptions, invitations, and RSVP exports
 - Invitation-specific party sizes from 1 to 30 guests
+- Opt-in public blessings wall with an optional administrator Hide/Restore control
 - Optional Google Sheets RSVP mirror
 - Correct UTC calendar exports for India event times
 
@@ -90,10 +91,11 @@ Detailed tabs let an administrator:
 - Replace and copy a lost invitation link; replacement immediately invalidates the old link without deleting its RSVP
 - Disable a link if it is shared unexpectedly
 - Permanently delete an invitation and its related RSVP after typing `DELETE`
-- View RSVP phone numbers, selected events, notes, and update times
+- View RSVP phone numbers, selected events, blessings, and update times
 - See per-event guest and family totals with expandable attending-family lists
 - Search by guest name or phone and filter by response or event
 - Export filtered RSVP data with a separate Yes/No column for every event
+- Hide or restore opted-in public blessings when necessary
 
 Published schedule and menu changes appear on open guest pages within one minute and immediately after a reload.
 

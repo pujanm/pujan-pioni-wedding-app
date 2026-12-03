@@ -35,6 +35,8 @@ create table public.rsvps (
   guest_count integer not null check (guest_count between 0 and 30),
   event_ids uuid[] not null default '{}',
   notes text not null default '',
+  blessing_public_opt_in boolean not null default false,
+  blessing_status text not null default 'private' check (blessing_status in ('private', 'pending', 'approved', 'hidden')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

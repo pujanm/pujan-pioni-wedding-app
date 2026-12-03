@@ -6,7 +6,14 @@ import { getBrowserSupabaseClient } from "@/lib/supabase/browser";
 import { indiaDateTimeInputToIso, toIndiaDateTimeInput } from "@/lib/date";
 import type { WeddingEvent } from "@/types";
 
-type AdminSection = "overview" | "events" | "invitations" | "rsvps";
+type AdminSection = "overview" | "events" | "invitations" | "rsvps" | "blessings";
+type AdminBlessing = {
+  id: string;
+  guestName: string;
+  message: string;
+  status: "pending" | "approved" | "hidden";
+  updatedAt: string;
+};
 type AdminRsvp = {
   id: string;
   invitedName: string;
@@ -97,6 +104,7 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
   const [events, setEvents] = useState<WeddingEvent[]>([]);
   const [invitations, setInvitations] = useState<InvitationRow[]>([]);
   const [rsvps, setRsvps] = useState<AdminRsvp[]>([]);
+  const [blessings, setBlessings] = useState<AdminBlessing[]>([]);
   const [rsvpSearch, setRsvpSearch] = useState("");
   const [rsvpStatusFilter, setRsvpStatusFilter] = useState<"all" | "attending" | "declined">("all");
   const [rsvpEventFilter, setRsvpEventFilter] = useState("all");
@@ -166,23 +174,28 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
     setPageError("");
     try {
       if (section === "overview") {
-        const [eventResult, invitationResult, rsvpResult] = await Promise.all([
+        const [eventResult, invitationResult, rsvpResult, blessingResult] = await Promise.all([
           adminFetch<{ events: WeddingEvent[] }>("/api/admin/events"),
           adminFetch<{ invitations: InvitationRow[] }>("/api/admin/invitations"),
           adminFetch<{ rsvps: AdminRsvp[] }>("/api/admin/rsvps"),
+          adminFetch<{ blessings: AdminBlessing[] }>("/api/admin/blessings"),
         ]);
         setEvents(eventResult.events);
         setInvitations(invitationResult.invitations);
         setRsvps(rsvpResult.rsvps);
+        setBlessings(blessingResult.blessings);
       } else if (section === "events") {
         const result = await adminFetch<{ events: WeddingEvent[] }>("/api/admin/events");
         setEvents(result.events);
       } else if (section === "invitations") {
         const result = await adminFetch<{ invitations: InvitationRow[] }>("/api/admin/invitations");
         setInvitations(result.invitations);
-      } else {
+      } else if (section === "rsvps") {
         const result = await adminFetch<{ rsvps: AdminRsvp[] }>("/api/admin/rsvps");
         setRsvps(result.rsvps);
+      } else {
+        const result = await adminFetch<{ blessings: AdminBlessing[] }>("/api/admin/blessings");
+        setBlessings(result.blessings);
       }
     } catch (requestError) {
       setPageError(requestError instanceof Error ? requestError.message : "Unable to load admin data.");
@@ -291,6 +304,19 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
     }
   }
 
+  async function moderateBlessing(blessing: AdminBlessing, status: "approved" | "hidden") {
+    setPageError("");
+    try {
+      await adminFetch("/api/admin/blessings", {
+        method: "PATCH",
+        body: JSON.stringify({ id: blessing.id, status }),
+      });
+      await loadSection();
+    } catch (requestError) {
+      setPageError(requestError instanceof Error ? requestError.message : "Unable to moderate blessing.");
+    }
+  }
+
   function exportRsvps() {
     const safeCell = (value: string | number) => {
       let text = String(value);
@@ -306,7 +332,7 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
         "Status",
         "Guest count",
         ...events.map((event) => event.title),
-        "Notes",
+        "Blessing",
       ],
       ...filteredRsvps.map((rsvp) => [
         rsvp.updatedAt,
@@ -359,7 +385,7 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
       </header>
 
       <nav className="admin-nav" aria-label="Administration sections">
-        {(["overview", "events", "invitations", "rsvps"] as const).map((item) => <button type="button" key={item} className={section === item ? "active" : ""} onClick={() => setSection(item)}>{item === "events" ? "Schedule & menus" : item === "rsvps" ? "RSVP responses" : item}</button>)}
+        {(["overview", "events", "invitations", "rsvps", "blessings"] as const).map((item) => <button type="button" key={item} className={section === item ? "active" : ""} onClick={() => setSection(item)}>{item === "events" ? "Schedule & menus" : item === "rsvps" ? "RSVP responses" : item}</button>)}
       </nav>
 
       <div className="admin-content">
@@ -377,6 +403,7 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
               <article><span>Invitations</span><strong>{invitations.filter((item) => item.enabled).length}</strong><small>{invitations.length} total links</small></article>
               <article><span>RSVPs</span><strong>{rsvps.length}</strong><small>{rsvps.filter((item) => item.status === "attending").length} attending responses</small></article>
               <article><span>Expected guests</span><strong>{rsvps.filter((item) => item.status === "attending").reduce((total, item) => total + item.guestCount, 0)}</strong><small>Across attending families</small></article>
+              <article><span>Blessings</span><strong>{blessings.filter((item) => item.status === "approved").length}</strong><small>{blessings.filter((item) => item.status === "hidden").length} hidden</small></article>
             </div>
             <div className="overview-grid">
               <article className="overview-panel">
@@ -444,8 +471,21 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
             </div>
 
             {filteredRsvps.length ? (
-              <div className="admin-table-wrap"><table><thead><tr><th>Guest</th><th>Contact</th><th>Response</th><th>Party</th><th>Events</th><th>Notes</th><th>Updated</th></tr></thead><tbody>{filteredRsvps.map((rsvp) => <tr key={rsvp.id}><td><strong>{rsvp.guestName}</strong>{rsvp.invitedName !== rsvp.guestName && <small className="table-subtext">Invited as {rsvp.invitedName}</small>}</td><td>{rsvp.phone}</td><td><span className={`status-pill ${rsvp.status === "attending" ? "enabled" : "disabled"}`}>{rsvp.status}</span></td><td>{rsvp.status === "attending" ? rsvp.guestCount : "—"}</td><td><div className="event-tag-list">{rsvp.events.length ? rsvp.events.map((event) => <span key={event}>{event}</span>) : "—"}</div></td><td>{rsvp.notes || "—"}</td><td>{new Date(rsvp.updatedAt).toLocaleString()}</td></tr>)}</tbody></table></div>
+              <div className="admin-table-wrap"><table><thead><tr><th>Guest</th><th>Contact</th><th>Response</th><th>Party</th><th>Events</th><th>Blessing</th><th>Updated</th></tr></thead><tbody>{filteredRsvps.map((rsvp) => <tr key={rsvp.id}><td><strong>{rsvp.guestName}</strong>{rsvp.invitedName !== rsvp.guestName && <small className="table-subtext">Invited as {rsvp.invitedName}</small>}</td><td>{rsvp.phone}</td><td><span className={`status-pill ${rsvp.status === "attending" ? "enabled" : "disabled"}`}>{rsvp.status}</span></td><td>{rsvp.status === "attending" ? rsvp.guestCount : "—"}</td><td><div className="event-tag-list">{rsvp.events.length ? rsvp.events.map((event) => <span key={event}>{event}</span>) : "—"}</div></td><td>{rsvp.notes || "—"}</td><td>{new Date(rsvp.updatedAt).toLocaleString()}</td></tr>)}</tbody></table></div>
             ) : <div className="empty-card"><h3>No matching RSVP responses</h3><p>Change the filters or wait for guests to respond.</p></div>}
+          </section>
+        )}
+        {!loading && section === "blessings" && (
+          <section>
+            <div className="admin-section-heading"><div><p className="section-kicker">Guest messages</p><h2>Public blessings</h2><p>Opted-in messages publish automatically. Hide a message only when necessary.</p></div></div>
+            {blessings.length ? <div className="moderation-grid">{blessings.map((blessing) => (
+              <article className="moderation-card" key={blessing.id}>
+                <div><span className={`status-pill ${blessing.status === "approved" ? "enabled" : "disabled"}`}>{blessing.status}</span><time>{new Date(blessing.updatedAt).toLocaleString()}</time></div>
+                <blockquote>{blessing.message}</blockquote>
+                <strong>{blessing.guestName}</strong>
+                <footer><button type="button" onClick={() => moderateBlessing(blessing, blessing.status === "approved" ? "hidden" : "approved")}>{blessing.status === "approved" ? "Hide" : "Restore"}</button></footer>
+              </article>
+            ))}</div> : <div className="empty-card"><h3>No public blessings yet</h3><p>Opted-in messages will appear here after guests respond.</p></div>}
           </section>
         )}
       </div>

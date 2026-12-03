@@ -16,6 +16,7 @@ export const rsvpSchema = z
     status: z.enum(["attending", "declined"]),
     eventIds: z.array(z.uuid()).max(20),
     notes: z.string().trim().max(1000).default(""),
+    shareBlessing: z.boolean().default(false),
     turnstileToken: z.string().max(4096).default(""),
   })
   .transform((value) => ({

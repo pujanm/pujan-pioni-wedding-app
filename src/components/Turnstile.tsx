@@ -55,7 +55,7 @@ export function Turnstile({ onVerify, onExpire }: TurnstileProps) {
   }, [siteKey]);
 
   if (!siteKey) {
-    return <p className="form-hint warning-hint">Security verification will be available after deployment configuration.</p>;
+    return <p className="form-hint warning-hint" role="alert">RSVP verification is temporarily unavailable. Please contact the hosts.</p>;
   }
 
   return <div ref={containerRef} className="turnstile-container" aria-label="Security verification" />;

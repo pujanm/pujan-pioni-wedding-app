@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
 
   const { data, error } = await createServiceClient()
     .from("rsvps")
-    .select("id, guest_name, phone, status, guest_count, event_ids, notes, updated_at")
+    .select("id, guest_name, phone, status, guest_count, event_ids, notes, blessing_public_opt_in, updated_at")
     .eq("invitation_id", invitation.id)
     .maybeSingle();
 
@@ -28,6 +28,7 @@ export async function GET(request: NextRequest) {
       guestCount: data.guest_count,
       eventIds: data.event_ids,
       notes: data.notes,
+      shareBlessing: data.blessing_public_opt_in,
       savedAt: data.updated_at,
     },
   });
@@ -83,6 +84,8 @@ export async function POST(request: NextRequest) {
         guest_count: payload.guestCount,
         event_ids: payload.eventIds,
         notes: payload.notes,
+        blessing_public_opt_in: payload.shareBlessing && Boolean(payload.notes),
+        blessing_status: payload.shareBlessing && payload.notes ? "approved" : "private",
       },
       { onConflict: "invitation_id" },
     )
@@ -123,6 +126,7 @@ export async function POST(request: NextRequest) {
     status: payload.status,
     guestCount: payload.guestCount,
     eventIds: payload.eventIds,
+    shareBlessing: payload.shareBlessing && Boolean(payload.notes),
     sheetSynced,
   });
 }
