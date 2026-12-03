@@ -215,7 +215,8 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
     event.preventDefault();
     setPageError("");
     setNewLink("");
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const guestName = String(form.get("guestName") ?? "");
     try {
       const result = await adminFetch<{ link: string }>("/api/admin/invitations", {
@@ -227,7 +228,7 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
       });
       setNewLink(result.link);
       setNewLinkLabel(guestName);
-      event.currentTarget.reset();
+      formElement.reset();
       await loadSection();
     } catch (requestError) {
       setPageError(requestError instanceof Error ? requestError.message : "Unable to create invitation.");

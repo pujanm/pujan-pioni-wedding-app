@@ -16,8 +16,7 @@ const invitationDeleteSchema = z.object({
 });
 
 function invitationLink(request: NextRequest, token: string) {
-  const configuredOrigin = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
-  const origin = configuredOrigin || request.nextUrl.origin;
+  const origin = request.nextUrl.origin.replace(/\/$/, "");
   return `${origin}/?invite=${encodeURIComponent(token)}`;
 }
 

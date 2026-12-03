@@ -217,9 +217,6 @@
   .site-footer { position: relative; display: grid; min-height: 180px; place-content: center; padding: 36px 20px; border-top: 1px solid var(--border); background: var(--plum-pale); text-align: center; }
   .site-footer p { color: var(--plum); font-family: var(--serif); font-size: 1.4rem; font-style: italic; }
   .site-footer span { margin-top: 5px; color: var(--muted); font-size: .68rem; }
-  .footer-actions { display: flex; align-items: center; justify-content: center; margin-top: 12px; gap: 8px; }
-  .site-footer .footer-actions button, .site-footer .footer-actions a { display: inline-flex; min-height: 44px; align-items: center; padding: 8px 10px; border: 0; background: none; color: var(--plum); font-size: .7rem; font-weight: 700; text-decoration: underline; }
-  .site-footer small { color: var(--success); }
 
   .offline-page, .admin-login { display: grid; min-height: 100vh; padding: 24px; place-items: center; background: radial-gradient(circle at 50% 10%, var(--plum-soft), transparent 45%), var(--ivory); }
   .offline-card, .admin-login-card { width: min(100%, 480px); padding: 34px; border: 1px solid var(--border); border-radius: 26px; background: var(--paper); box-shadow: var(--shadow); }
