@@ -2,6 +2,8 @@
 
 A deployable, mobile-first wedding PWA for the February 4–5, 2027 celebration at BAPS Shri Swaminarayan Mandir, Sarangpur.
 
+See [`ARCHITECTURE.md`](ARCHITECTURE.md) for system, data-flow, authentication, deployment and PostgreSQL diagrams.
+
 ## Included
 
 - Installable PWA with offline access to previously opened public pages

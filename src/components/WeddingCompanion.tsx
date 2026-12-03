@@ -324,8 +324,8 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
                 sizes="(max-width: 760px) 150px, 172px"
                 priority
               />
-              <p className="hero-greeting">Jay Swaminarayan</p>
-              <p className="hero-blessing">With the blessings of H.H. Mahant Swami Maharaj</p>
+              <p className="hero-greeting">Jai Swaminarayan</p>
+              <p className="hero-blessing">With the blessings of Akshar Purushottam Maharaj & <br/> H.H. Mahant Swami Maharaj</p>
             </div>
             <h1>Pujan <span>&amp;</span> Pioni</h1>
             <p className="hero-date">February 4–5, 2027 · Sarangpur, Gujarat</p>
