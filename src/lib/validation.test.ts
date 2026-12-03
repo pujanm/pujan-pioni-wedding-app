@@ -21,6 +21,12 @@ describe("RSVP validation", () => {
     expect(rsvpSchema.safeParse({ ...basePayload, phone: "not a phone" }).success).toBe(false);
   });
 
+  it("allows declined guests to omit a phone number", () => {
+    const result = rsvpSchema.parse({ ...basePayload, status: "declined", phone: "" });
+    expect(result.phone).toBe("");
+    expect(result.guestCount).toBe(0);
+  });
+
   it("supports larger family invitations up to thirty guests", () => {
     expect(rsvpSchema.safeParse({ ...basePayload, guestCount: 30 }).success).toBe(true);
     expect(rsvpSchema.safeParse({ ...basePayload, guestCount: 31 }).success).toBe(false);

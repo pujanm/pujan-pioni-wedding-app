@@ -412,7 +412,7 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
               </article>
               <article className="overview-panel">
                 <div className="overview-panel-heading"><div><span>Guest responses</span><h3>Latest RSVPs</h3></div><button type="button" onClick={() => setSection("rsvps")}>View all</button></div>
-                <div className="overview-list">{rsvps.length ? rsvps.slice(0, 8).map((item) => <div key={item.id}><div><strong>{item.guestName}</strong><small>{item.phone}</small></div><p>{item.status === "attending" ? `${item.guestCount} guests` : "Declined"}</p></div>) : <p className="overview-empty">No responses yet.</p>}</div>
+                <div className="overview-list">{rsvps.length ? rsvps.slice(0, 8).map((item) => <div key={item.id}><div><strong>{item.guestName}</strong><small>{item.phone || "No phone collected"}</small></div><p>{item.status === "attending" ? `${item.guestCount} guests` : "Declined"}</p></div>) : <p className="overview-empty">No responses yet.</p>}</div>
               </article>
               <article className="overview-panel">
                 <div className="overview-panel-heading"><div><span>Private links</span><h3>Invitations</h3></div><button type="button" onClick={() => setSection("invitations")}>Manage</button></div>
@@ -471,7 +471,7 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
             </div>
 
             {filteredRsvps.length ? (
-              <div className="admin-table-wrap"><table><thead><tr><th>Guest</th><th>Contact</th><th>Response</th><th>Party</th><th>Events</th><th>Blessing</th><th>Updated</th></tr></thead><tbody>{filteredRsvps.map((rsvp) => <tr key={rsvp.id}><td><strong>{rsvp.guestName}</strong>{rsvp.invitedName !== rsvp.guestName && <small className="table-subtext">Invited as {rsvp.invitedName}</small>}</td><td>{rsvp.phone}</td><td><span className={`status-pill ${rsvp.status === "attending" ? "enabled" : "disabled"}`}>{rsvp.status}</span></td><td>{rsvp.status === "attending" ? rsvp.guestCount : "—"}</td><td><div className="event-tag-list">{rsvp.events.length ? rsvp.events.map((event) => <span key={event}>{event}</span>) : "—"}</div></td><td>{rsvp.notes || "—"}</td><td>{new Date(rsvp.updatedAt).toLocaleString()}</td></tr>)}</tbody></table></div>
+              <div className="admin-table-wrap"><table><thead><tr><th>Guest</th><th>Contact</th><th>Response</th><th>Party</th><th>Events</th><th>Blessing</th><th>Updated</th></tr></thead><tbody>{filteredRsvps.map((rsvp) => <tr key={rsvp.id}><td><strong>{rsvp.guestName}</strong>{rsvp.invitedName !== rsvp.guestName && <small className="table-subtext">Invited as {rsvp.invitedName}</small>}</td><td>{rsvp.phone || "—"}</td><td><span className={`status-pill ${rsvp.status === "attending" ? "enabled" : "disabled"}`}>{rsvp.status}</span></td><td>{rsvp.status === "attending" ? rsvp.guestCount : "—"}</td><td><div className="event-tag-list">{rsvp.events.length ? rsvp.events.map((event) => <span key={event}>{event}</span>) : "—"}</div></td><td>{rsvp.notes || "—"}</td><td>{new Date(rsvp.updatedAt).toLocaleString()}</td></tr>)}</tbody></table></div>
             ) : <div className="empty-card"><h3>No matching RSVP responses</h3><p>Change the filters or wait for guests to respond.</p></div>}
           </section>
         )}

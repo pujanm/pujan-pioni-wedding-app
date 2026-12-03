@@ -9,14 +9,22 @@ export const rsvpSchema = z
     phone: z
       .string()
       .trim()
-      .min(7)
       .max(24)
-      .regex(/^[+()\d\s-]+$/, "Enter a valid phone number"),
+      .refine((value) => !value || /^[+()\d\s-]+$/.test(value), "Enter a valid phone number"),
     guestCount: z.coerce.number().int().min(1).max(30),
     status: z.enum(["attending", "declined"]),
     eventIds: z.array(z.uuid()).max(20),
     notes: z.string().trim().max(1000).default(""),
     shareBlessing: z.boolean().default(false),
+  })
+  .superRefine((value, context) => {
+    if (value.status === "attending" && value.phone.length < 7) {
+      context.addIssue({
+        code: "custom",
+        path: ["phone"],
+        message: "Enter a phone number when attending",
+      });
+    }
   })
   .transform((value) => ({
     ...value,
