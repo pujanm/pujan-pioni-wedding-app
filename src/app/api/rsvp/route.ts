@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { apiError, noStoreJson } from "@/lib/api";
 import { appendRsvpToGoogleSheet } from "@/lib/google-sheets";
 import { createServiceClient } from "@/lib/supabase/server";
-import { consumeRateLimit, validateInvitation, verifyTurnstile } from "@/lib/security";
+import { consumeRateLimit, validateInvitation } from "@/lib/security";
 import { rsvpSchema } from "@/lib/validation";
 
 export async function GET(request: NextRequest) {
@@ -39,8 +39,13 @@ export async function POST(request: NextRequest) {
   const invitation = await validateInvitation(invitationToken);
   if (!invitation) return apiError("A valid invitation is required.", 401);
 
-  const allowed = await consumeRateLimit(request, "rsvp", 8, 3600, invitation.id);
-  if (!allowed) return apiError("Too many RSVP attempts. Please try again later.", 429);
+  const [clientAllowed, invitationAllowed] = await Promise.all([
+    consumeRateLimit(request, "rsvp-client", 8, 3600, invitation.id),
+    consumeRateLimit(request, "rsvp-invitation", 20, 3600, invitation.id, false),
+  ]);
+  if (!clientAllowed || !invitationAllowed) {
+    return apiError("Too many RSVP attempts. Please try again later.", 429);
+  }
 
   let rawBody: unknown;
   try {
@@ -53,9 +58,6 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return apiError(parsed.error.issues[0]?.message ?? "Invalid RSVP details.");
   const payload = parsed.data;
 
-  if (!(await verifyTurnstile(payload.turnstileToken, request))) {
-    return apiError("Security verification failed. Please refresh and try again.", 403);
-  }
   if (payload.status === "attending" && payload.guestCount > invitation.maxPartySize) {
     return apiError(`This invitation supports up to ${invitation.maxPartySize} guests.`);
   }

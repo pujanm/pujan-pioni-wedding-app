@@ -1,4 +1,4 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { adminEmails, hasSupabaseServerConfig } from "@/lib/env";
 import { createAuthVerificationClient, createServiceClient } from "@/lib/supabase/server";
@@ -40,12 +40,15 @@ export async function consumeRateLimit(
   limit: number,
   windowSeconds: number,
   invitationId: string,
+  includeClientIp = true,
 ) {
   if (!hasSupabaseServerConfig()) return false;
   const secret = process.env.RATE_LIMIT_SECRET;
   if (!secret) return process.env.NODE_ENV !== "production" && process.env.ALLOW_INSECURE_LOCAL_WRITES === "true";
 
-  const ipDigest = createHmac("sha256", secret).update(getClientIp(request)).digest("hex");
+  const ipDigest = includeClientIp
+    ? createHmac("sha256", secret).update(getClientIp(request)).digest("hex")
+    : "all-clients";
   const key = `${scope}:${invitationId}:${ipDigest}`;
   const windowStart = new Date(
     Math.floor(Date.now() / (windowSeconds * 1000)) * windowSeconds * 1000,
@@ -58,45 +61,6 @@ export async function consumeRateLimit(
   });
 
   return !error && data === true;
-}
-
-export async function verifyTurnstile(token: string, request: NextRequest) {
-  if (
-    process.env.NODE_ENV !== "production" &&
-    process.env.ALLOW_INSECURE_LOCAL_WRITES === "true"
-  ) {
-    return true;
-  }
-
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret || !token) return false;
-
-  const body = new URLSearchParams({
-    secret,
-    response: token,
-    remoteip: getClientIp(request),
-  });
-
-  const response = await fetch(
-    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-    { method: "POST", body, cache: "no-store" },
-  );
-  if (!response.ok) return false;
-
-  const result = (await response.json()) as { success?: boolean; hostname?: string };
-  if (!result.success) return false;
-
-  const configuredHost = process.env.NEXT_PUBLIC_APP_URL;
-  if (!configuredHost || !result.hostname) return true;
-
-  const expected = new URL(configuredHost).hostname;
-  const actual = result.hostname;
-  const expectedBuffer = Buffer.from(expected);
-  const actualBuffer = Buffer.from(actual);
-  return (
-    expectedBuffer.length === actualBuffer.length &&
-    timingSafeEqual(expectedBuffer, actualBuffer)
-  );
 }
 
 export async function requireAdmin(request: NextRequest) {

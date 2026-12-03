@@ -17,11 +17,10 @@ const nextConfig: NextConfig = {
         key: "Content-Security-Policy",
         value: [
           "default-src 'self'",
-          `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com`,
+          `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
           "style-src 'self' 'unsafe-inline'",
           "img-src 'self' data: blob:",
-          "connect-src 'self' https://*.supabase.co https://challenges.cloudflare.com",
-          "frame-src https://challenges.cloudflare.com",
+          "connect-src 'self' https://*.supabase.co",
           "font-src 'self'",
           "object-src 'none'",
           "base-uri 'self'",

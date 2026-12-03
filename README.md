@@ -9,7 +9,7 @@ A deployable, mobile-first wedding PWA for the February 4–5, 2027 celebration 
 - Live schedule refresh every 60 seconds
 - Private family invitation links
 - RSVP validation, duplicate-safe updates, and durable digital guest passes that reload from the invitation link
-- Cloudflare Turnstile protection and server-side rate limiting
+- Server-side RSVP rate limiting keyed by invitation and hashed client address
 - Passwordless administrator login through Supabase Auth
 - `/admin` overview with schedule, invitation, RSVP, and expected-guest totals
 - Administrator controls for event times, menus, venues, attire, descriptions, invitations, and RSVP exports
@@ -26,7 +26,7 @@ The production application lives under `src/`.
 |---|---|---|
 | Web app and server routes | Vercel | Next.js hosting, HTTPS, server functions |
 | PostgreSQL and authentication | Supabase | Events, invitations, RSVP records, administrator magic links |
-| Bot protection | Cloudflare Turnstile | Protect RSVP submissions |
+| Abuse protection | Application rate limiter | Limit RSVP submissions by invitation and hashed client address |
 | Optional reporting mirror | Google Sheets API | Append each saved RSVP update to a sheet |
 
 The browser never receives the Supabase server secret key. Database tables have row-level security enabled with no browser policies. Public writes pass through validated server routes.
@@ -40,7 +40,7 @@ npm run dev
 
 Open `http://127.0.0.1:3000`. The development server binds to loopback only.
 
-To exercise RSVP writes locally, configure `.env.local` from `.env.example`. `ALLOW_INSECURE_LOCAL_WRITES=true` bypasses Turnstile and rate-limit secret checks only when `NODE_ENV` is not `production`. Never configure that value on a deployment.
+To exercise RSVP writes locally, configure `.env.local` from `.env.example`. `ALLOW_INSECURE_LOCAL_WRITES=true` bypasses the rate-limit secret requirement only when `NODE_ENV` is not `production`. Never configure that value on a deployment.
 
 ## Supabase setup
 
@@ -99,15 +99,9 @@ Detailed tabs let an administrator:
 
 Published schedule and menu changes appear on open guest pages within one minute and immediately after a reload.
 
-## Turnstile for production
+## RSVP abuse protection
 
-1. Create a widget in [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/get-started/).
-2. Add the production hostname.
-3. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`.
-4. Set `RATE_LIMIT_SECRET` to a random value of at least 32 characters.
-5. Do not set `ALLOW_INSECURE_LOCAL_WRITES=true` in production.
-
-The app validates tokens using the required [server-side Siteverify flow](https://developers.cloudflare.com/turnstile/get-started/server-side-validation).
+Set `RATE_LIMIT_SECRET` to a random value of at least 32 characters and do not set `ALLOW_INSECURE_LOCAL_WRITES=true` in production. The server applies both an IP-specific limit and an invitation-wide limit before accepting an RSVP update. Private invitation tokens remain the authorization boundary.
 
 ## Optional Google Sheets mirror
 
@@ -134,7 +128,7 @@ Values use the Sheets API `RAW` mode so guest text cannot become a spreadsheet f
 2. Import it into Vercel.
 3. Add the production values from `.env.example` under **Project Settings → Environment Variables**.
 4. Do not configure `ALLOW_INSECURE_LOCAL_WRITES` in Vercel.
-5. Deploy, then update `NEXT_PUBLIC_APP_URL`, Supabase redirect URLs, and the Turnstile hostname to the final HTTPS origin.
+5. Deploy, then update `NEXT_PUBLIC_APP_URL` and Supabase redirect URLs to the final HTTPS origin.
 6. Deploy again so the final origin is embedded consistently.
 7. Verify an administrator menu update and a real invitation RSVP.
 
@@ -153,7 +147,6 @@ Values prefixed with `NEXT_PUBLIC_` are intentionally available to the browser. 
 Never commit:
 
 - `SUPABASE_SECRET_KEY`
-- `TURNSTILE_SECRET_KEY`
 - `RATE_LIMIT_SECRET`
 - `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`
 

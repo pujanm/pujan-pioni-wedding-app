@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import "./globals.css";
 import { AuthSessionBridge } from "@/components/AuthSessionBridge";
 import { PwaRegistration } from "@/components/PwaRegistration";
@@ -42,10 +41,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <AuthSessionBridge />
         <PwaRegistration />
-        <Script
-          src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-          strategy="afterInteractive"
-        />
       </body>
     </html>
   );

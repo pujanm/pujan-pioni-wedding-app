@@ -198,8 +198,6 @@
   .preview-notice { margin: 0 0 16px; padding: 11px 13px; border: 1px solid #ddc9a5; border-radius: 11px; background: #fff8e9; color: #74531a; font-size: .72rem; font-weight: 650; }
   .error-message { border: 1px solid rgb(155 52 74 / 20%); background: #fff0f3; color: var(--danger); }
   .success-message { border: 1px solid rgb(45 107 79 / 20%); background: #edf8f2; color: var(--success); }
-  .warning-hint { padding: 9px 11px; border-radius: 9px; background: #fff8e9; color: #805b19; }
-  .turnstile-container { min-height: 65px; }
 
   .guest-pass { position: relative; overflow: hidden; padding: 28px; border-radius: 26px; background: linear-gradient(145deg, #56304f, var(--plum-dark)); box-shadow: 0 25px 60px rgb(50 23 47 / 22%); color: white; }
   .pass-decoration { position: absolute; right: -20px; bottom: -15px; color: rgb(255 255 255 / 5%); font-family: var(--serif); font-size: 9rem; line-height: 1; }
@@ -218,7 +216,9 @@
   .pass-footer { align-items: center; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / 15%); font-size: .68rem; }
   .pass-footer button { border: 0; background: none; color: white; text-decoration: underline; }
 
-  .blessings-wall { margin-top: 42px; padding-top: 30px; border-top: 1px solid var(--border); }
+  .blessings-wall { margin-top: 52px; padding-top: 34px; border-top: 1px solid var(--border); }
+  .blessings-wall .section-heading { text-align: center; }
+  .blessings-wall .section-heading > p:last-child { margin-right: auto; margin-left: auto; }
   .blessing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .blessing-card { position: relative; min-height: 170px; padding: 24px; overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: linear-gradient(145deg, var(--paper), var(--plum-pale)); }
   .blessing-card > span { position: absolute; top: 2px; left: 14px; color: rgb(161 91 116 / 16%); font-family: var(--serif); font-size: 5rem; line-height: 1; }

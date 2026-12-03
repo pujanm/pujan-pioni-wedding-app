@@ -26,5 +26,4 @@ export type RsvpPayload = {
   eventIds: string[];
   notes: string;
   shareBlessing: boolean;
-  turnstileToken: string;
 };

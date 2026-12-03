@@ -8,7 +8,6 @@ const basePayload = {
   status: "attending" as const,
   eventIds: ["11111111-1111-4111-8111-111111111111"],
   notes: "",
-  turnstileToken: "test-token",
 };
 
 describe("RSVP validation", () => {

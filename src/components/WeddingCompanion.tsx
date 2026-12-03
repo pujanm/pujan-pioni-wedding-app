@@ -1,7 +1,6 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Turnstile } from "@/components/Turnstile";
 import { HOSPITALITY_CONTACTS, VENUE } from "@/lib/constants";
 import { formatEventDate, formatEventTime } from "@/lib/date";
 import { downloadEventIcs } from "@/lib/ics";
@@ -67,8 +66,6 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
 
   const [rsvpStatus, setRsvpStatus] = useState<"attending" | "declined">("attending");
   const [selectedEventIds, setSelectedEventIds] = useState(() => initialEvents.map((event) => event.id));
-  const [rsvpTurnstile, setRsvpTurnstile] = useState("");
-  const [rsvpTurnstileKey, setRsvpTurnstileKey] = useState(0);
   const [rsvpError, setRsvpError] = useState("");
   const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
   const [editingRsvp, setEditingRsvp] = useState(false);
@@ -230,7 +227,6 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
       eventIds: rsvpStatus === "attending" ? selectedEventIds : [],
       notes: String(formData.get("notes") ?? "").trim(),
       shareBlessing: formData.get("shareBlessing") === "on",
-      turnstileToken: rsvpTurnstile,
     };
 
     if (!backendConfigured) {
@@ -275,12 +271,8 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
         savedAt: result.savedAt,
       });
       setEditingRsvp(false);
-      setRsvpTurnstile("");
-      setRsvpTurnstileKey((value) => value + 1);
     } catch (error) {
       setRsvpError(error instanceof Error ? error.message : "Unable to save RSVP.");
-      setRsvpTurnstile("");
-      setRsvpTurnstileKey((value) => value + 1);
     } finally {
       setRsvpSubmitting(false);
     }
@@ -543,15 +535,15 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
 
                 <label><span>Blessing or message for the couple <em>Optional</em></span><textarea name="notes" rows={3} maxLength={1000} defaultValue={confirmation?.notes ?? ""} placeholder="Share your blessings and warm wishes…" /></label>
                 <label className="blessing-consent"><input name="shareBlessing" type="checkbox" defaultChecked={confirmation?.shareBlessing ?? false} /><span>I am happy for my family name and this message to appear on the public blessings wall after approval.</span></label>
-                {backendConfigured && <Turnstile key={rsvpTurnstileKey} onVerify={setRsvpTurnstile} onExpire={() => setRsvpTurnstile("")} />}
                 {rsvpError && <p className="form-message error-message" role="alert">{rsvpError}</p>}
-                <button className="primary-button submit-button" type="submit" disabled={rsvpSubmitting || (backendConfigured && !rsvpTurnstile)}>{rsvpSubmitting ? "Saving your RSVP…" : rsvpStatus === "attending" ? "Confirm RSVP & generate pass" : "Send our response"}</button>
+                <button className="primary-button submit-button" type="submit" disabled={rsvpSubmitting}>{rsvpSubmitting ? "Saving your RSVP…" : rsvpStatus === "attending" ? "Confirm RSVP & generate pass" : "Send our response"}</button>
                 <p className="privacy-note">Your contact details are used only for wedding hospitality and are never shown on the public site.</p>
               </form>
             </>
           )}
+        </section>
 
-          <div className="blessings-wall">
+        <div className="blessings-wall">
             <div className="section-heading compact">
               <p className="section-kicker">Words from loved ones</p>
               <h3>Blessings for Pujan & Pioni</h3>
@@ -568,8 +560,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
                 ))}
               </div>
             ) : <p className="blessings-empty">Guest blessings will appear here as people respond.</p>}
-          </div>
-        </section>
+        </div>
       </div>
 
       <footer className="site-footer">

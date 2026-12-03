@@ -17,7 +17,6 @@ export const rsvpSchema = z
     eventIds: z.array(z.uuid()).max(20),
     notes: z.string().trim().max(1000).default(""),
     shareBlessing: z.boolean().default(false),
-    turnstileToken: z.string().max(4096).default(""),
   })
   .transform((value) => ({
     ...value,
