@@ -277,6 +277,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
       });
       const result = await readJson<{
         confirmationId: string;
+        guestName: string;
         status: "attending" | "declined";
         guestCount: number;
         eventIds: string[];
@@ -287,7 +288,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
         status: result.status,
         guestCount: result.guestCount,
         eventIds: result.eventIds,
-        guestName: payload.guestName,
+        guestName: result.guestName,
         phone: payload.phone,
         notes: payload.notes,
         shareBlessing: payload.shareBlessing && Boolean(payload.notes),
@@ -535,7 +536,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
               {!backendConfigured && <p className="preview-notice" role="status">Preview mode: try the full RSVP flow below. Nothing is sent or saved.</p>}
               <form className="rsvp-form" onSubmit={submitRsvp}>
                 <div className={rsvpStatus === "attending" ? "form-grid two-columns" : "form-grid"}>
-                  <label><span>Guest / family name</span><input name="guestName" type="text" required minLength={2} maxLength={120} defaultValue={confirmation?.guestName ?? guestName} autoComplete="name" /></label>
+                  <label><span>{backendConfigured ? "Invited guest / family" : "Guest / family name"}</span><input name="guestName" type="text" required minLength={2} maxLength={120} defaultValue={confirmation?.guestName ?? guestName} autoComplete="name" readOnly={backendConfigured} />{backendConfigured && <small>This name is fixed by the private invitation.</small>}</label>
                   {rsvpStatus === "attending" && <label><span>WhatsApp / phone</span><input name="phone" type="tel" required minLength={7} maxLength={24} inputMode="tel" autoComplete="tel" defaultValue={confirmation?.phone ?? ""} placeholder="+91 98765 43210" /></label>}
                 </div>
 

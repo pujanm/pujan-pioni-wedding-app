@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
   return noStoreJson({
     rsvp: {
       confirmationId: data.id,
-      guestName: data.guest_name,
+      guestName: invitation.guestName,
       phone: data.phone,
       status: data.status,
       guestCount: data.guest_count,
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
     .upsert(
       {
         invitation_id: invitation.id,
-        guest_name: payload.guestName,
+        guest_name: invitation.guestName,
         phone: payload.phone,
         status: payload.status,
         guest_count: payload.guestCount,
@@ -109,7 +109,7 @@ export async function POST(request: NextRequest) {
     const sheetResult = await appendRsvpToGoogleSheet({
       confirmationId: data.id,
       invitedName: invitation.guestName,
-      guestName: payload.guestName,
+      guestName: invitation.guestName,
       phone: payload.phone,
       status: payload.status,
       guestCount: payload.guestCount,
@@ -124,6 +124,7 @@ export async function POST(request: NextRequest) {
 
   return noStoreJson({
     confirmationId: data.id,
+    guestName: invitation.guestName,
     savedAt: data.updated_at,
     status: payload.status,
     guestCount: payload.guestCount,

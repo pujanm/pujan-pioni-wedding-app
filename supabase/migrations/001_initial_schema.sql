@@ -23,6 +23,7 @@ create table public.invitations (
   max_party_size integer not null default 2 check (max_party_size between 1 and 30),
   enabled boolean not null default true,
   created_at timestamptz not null default now(),
+  last_opened_at timestamptz,
   last_used_at timestamptz
 );
 

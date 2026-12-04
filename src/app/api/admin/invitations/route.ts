@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
 
   const { data, error } = await createServiceClient()
     .from("invitations")
-    .select("id, guest_name, max_party_size, enabled, created_at, last_used_at")
+    .select("id, guest_name, max_party_size, enabled, created_at, last_opened_at, last_used_at")
     .order("created_at", { ascending: false });
   if (error) return apiError("Unable to load invitations.", 500);
   return noStoreJson({ invitations: data });
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
       guest_name: parsed.data.guestName,
       max_party_size: parsed.data.maxPartySize,
     })
-    .select("id, guest_name, max_party_size, enabled, created_at, last_used_at")
+    .select("id, guest_name, max_party_size, enabled, created_at, last_opened_at, last_used_at")
     .single();
   if (error || !data) return apiError("Unable to create invitation.", 500);
 
@@ -81,10 +81,11 @@ export async function PATCH(request: NextRequest) {
       .update({
         token_hash: hashInvitationToken(token),
         enabled: true,
+        last_opened_at: null,
         last_used_at: null,
       })
       .eq("id", parsed.data.id)
-      .select("id, guest_name, max_party_size, enabled, created_at, last_used_at")
+      .select("id, guest_name, max_party_size, enabled, created_at, last_opened_at, last_used_at")
       .single();
     if (error || !data) return apiError("Unable to replace invitation link.", 500);
     return noStoreJson({ invitation: data, link: invitationLink(request, token) });
@@ -94,7 +95,7 @@ export async function PATCH(request: NextRequest) {
     .from("invitations")
     .update({ enabled: parsed.data.enabled })
     .eq("id", parsed.data.id)
-    .select("id, guest_name, max_party_size, enabled, created_at, last_used_at")
+    .select("id, guest_name, max_party_size, enabled, created_at, last_opened_at, last_used_at")
     .single();
   if (error || !data) return apiError("Unable to update invitation.", 500);
   return noStoreJson({ invitation: data });

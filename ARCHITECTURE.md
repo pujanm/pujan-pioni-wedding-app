@@ -103,7 +103,7 @@ After the browser validates the token:
 
 1. The token is stored in `sessionStorage` for the current tab.
 2. The token is removed from the visible URL.
-3. The personalized family name and party-size limit are loaded.
+3. The personalized family name and party-size limit are loaded, and `last_opened_at` is recorded.
 4. Any existing RSVP is loaded and its durable guest pass is restored.
 
 Replacing a link updates the stored hash and invalidates the previous link without deleting the RSVP.
@@ -138,6 +138,7 @@ sequenceDiagram
 
 ### RSVP data rules
 
+- The invited family name is server-derived from the invitation and is read-only for guests.
 - One invitation has at most one current RSVP.
 - Resubmission updates that RSVP.
 - Attending guests provide a phone number.
@@ -260,6 +261,7 @@ erDiagram
         text guest_name
         int max_party_size
         boolean enabled
+        timestamptz last_opened_at
         timestamptz last_used_at
     }
 

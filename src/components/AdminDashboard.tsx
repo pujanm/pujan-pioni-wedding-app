@@ -33,6 +33,7 @@ type InvitationRow = {
   max_party_size: number;
   enabled: boolean;
   created_at: string;
+  last_opened_at: string | null;
   last_used_at: string | null;
 };
 
@@ -473,7 +474,7 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
                 </div>
               </div>
             )}
-            <div className="admin-table-wrap"><table><thead><tr><th>Guest</th><th>Party</th><th>Status</th><th>Last opened</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{invitations.map((invitation) => <tr key={invitation.id}><td>{invitation.guest_name}</td><td>{invitation.max_party_size}</td><td><span className={`status-pill ${invitation.enabled ? "enabled" : "disabled"}`}>{invitation.enabled ? "Enabled" : "Disabled"}</span></td><td>{invitation.last_used_at ? new Date(invitation.last_used_at).toLocaleString() : "Not yet"}</td><td><div className="table-actions"><button type="button" onClick={() => replaceInvitationLink(invitation)}>Replace & copy link</button><button type="button" onClick={() => toggleInvitation(invitation)}>{invitation.enabled ? "Disable" : "Enable"}</button><button className="danger-button" type="button" onClick={() => deleteInvitation(invitation)}>Delete</button></div></td></tr>)}</tbody></table></div>
+            <div className="admin-table-wrap"><table><thead><tr><th>Guest</th><th>Party</th><th>Status</th><th>Last opened</th><th>Last RSVP activity</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{invitations.map((invitation) => <tr key={invitation.id}><td>{invitation.guest_name}</td><td>{invitation.max_party_size}</td><td><span className={`status-pill ${invitation.enabled ? "enabled" : "disabled"}`}>{invitation.enabled ? "Enabled" : "Disabled"}</span></td><td>{invitation.last_opened_at ? new Date(invitation.last_opened_at).toLocaleString() : "Not opened"}</td><td>{invitation.last_used_at ? new Date(invitation.last_used_at).toLocaleString() : "No response yet"}</td><td><div className="table-actions"><button type="button" onClick={() => replaceInvitationLink(invitation)}>Replace & copy link</button><button type="button" onClick={() => toggleInvitation(invitation)}>{invitation.enabled ? "Disable" : "Enable"}</button><button className="danger-button" type="button" onClick={() => deleteInvitation(invitation)}>Delete</button></div></td></tr>)}</tbody></table></div>
           </section>
         )}
 

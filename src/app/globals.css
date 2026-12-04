@@ -176,6 +176,7 @@
   input, select { min-height: 46px; padding: 10px 12px; }
   textarea { padding: 11px 12px; resize: vertical; }
   input:focus, textarea:focus, select:focus { border-color: var(--plum); outline: 3px solid rgb(74 37 69 / 9%); }
+  .rsvp-form input:read-only { background: #f0ecef; color: var(--plum); cursor: not-allowed; }
   label small, .form-hint { display: block; margin-top: 5px; color: var(--muted); font-size: .65rem; }
   fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
