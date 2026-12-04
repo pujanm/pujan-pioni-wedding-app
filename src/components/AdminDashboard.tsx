@@ -112,6 +112,7 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
   const [pageError, setPageError] = useState("");
   const [newLink, setNewLink] = useState("");
   const [newLinkLabel, setNewLinkLabel] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
 
   const token = session?.access_token ?? "";
 
@@ -224,10 +225,30 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
     else setLoginMessage("Check your inbox for the secure sign-in link.");
   }
 
+  async function copyInvitationLink(link: string) {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopyStatus("Copied to clipboard.");
+      return;
+    } catch {
+      const field = document.createElement("textarea");
+      field.value = link;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      setCopyStatus(copied ? "Copied to clipboard." : "Copy failed. Select the link and copy it manually.");
+    }
+  }
+
   async function createInvitation(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPageError("");
     setNewLink("");
+    setCopyStatus("");
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const guestName = String(form.get("guestName") ?? "");
@@ -241,6 +262,7 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
       });
       setNewLink(result.link);
       setNewLinkLabel(guestName);
+      setCopyStatus("Link generated. Copy or test it before sharing.");
       formElement.reset();
       await loadSection();
     } catch (requestError) {
@@ -274,7 +296,7 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
       });
       setNewLink(result.link);
       setNewLinkLabel(invitation.guest_name);
-      await navigator.clipboard.writeText(result.link).catch(() => undefined);
+      await copyInvitationLink(result.link);
       await loadSection();
     } catch (requestError) {
       setPageError(requestError instanceof Error ? requestError.message : "Unable to replace invitation link.");
@@ -295,6 +317,7 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
       });
       setNewLink("");
       setNewLinkLabel("");
+      setCopyStatus("");
       await loadSection();
       window.alert(
         `Deleted ${invitation.guest_name}${result.deletedRsvps ? ` and ${result.deletedRsvps} related RSVP` : ""}.`,
@@ -437,7 +460,19 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
               <label><span>Maximum party size</span><input name="maxPartySize" type="number" min="1" max="30" defaultValue="6" required /></label>
               <button className="primary-button" type="submit">Generate private link</button>
             </form>
-            {newLink && <div className="generated-link"><div><strong>Private link for {newLinkLabel}</strong><p>{newLink}</p><small>Copy it now. Replacing this link later will invalidate this version.</small></div><button type="button" onClick={() => navigator.clipboard.writeText(newLink)}>Copy link</button></div>}
+            {newLink && (
+              <div className="generated-link">
+                <div>
+                  <strong>Private link for {newLinkLabel}</strong>
+                  <input aria-label={`Private invitation link for ${newLinkLabel}`} value={newLink} readOnly onFocus={(event) => event.currentTarget.select()} />
+                  <small>{copyStatus}</small>
+                </div>
+                <div className="generated-link-actions">
+                  <button type="button" onClick={() => void copyInvitationLink(newLink)}>Copy link</button>
+                  <a href={newLink} target="_blank" rel="noopener noreferrer">Test link</a>
+                </div>
+              </div>
+            )}
             <div className="admin-table-wrap"><table><thead><tr><th>Guest</th><th>Party</th><th>Status</th><th>Last opened</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{invitations.map((invitation) => <tr key={invitation.id}><td>{invitation.guest_name}</td><td>{invitation.max_party_size}</td><td><span className={`status-pill ${invitation.enabled ? "enabled" : "disabled"}`}>{invitation.enabled ? "Enabled" : "Disabled"}</span></td><td>{invitation.last_used_at ? new Date(invitation.last_used_at).toLocaleString() : "Not yet"}</td><td><div className="table-actions"><button type="button" onClick={() => replaceInvitationLink(invitation)}>Replace & copy link</button><button type="button" onClick={() => toggleInvitation(invitation)}>{invitation.enabled ? "Disable" : "Enable"}</button><button className="danger-button" type="button" onClick={() => deleteInvitation(invitation)}>Delete</button></div></td></tr>)}</tbody></table></div>
           </section>
         )}

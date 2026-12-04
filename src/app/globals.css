@@ -281,9 +281,12 @@
   .invitation-creator { display: grid; grid-template-columns: 1.5fr .6fr auto; align-items: end; margin-bottom: 18px; padding: 20px; gap: 14px; border: 1px solid var(--border); border-radius: 18px; background: var(--paper); }
   .generated-link { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding: 14px 16px; gap: 15px; border: 1px solid rgb(45 107 79 / 25%); border-radius: 13px; background: #edf8f2; }
   .generated-link strong { color: var(--success); font-size: .72rem; }
-  .generated-link p { max-width: 750px; margin-top: 3px; overflow-wrap: anywhere; color: var(--ink); font-family: ui-monospace, monospace; font-size: .68rem; }
+  .generated-link > div:first-child { min-width: 0; flex: 1; }
+  .generated-link input { min-height: 40px; margin-top: 6px; background: white; color: var(--ink); font-family: ui-monospace, monospace; font-size: .68rem; }
   .generated-link small { display: block; margin-top: 4px; color: var(--muted); font-size: .61rem; }
-  .generated-link button { min-height: 40px; flex: 0 0 auto; padding: 8px 12px; border: 0; border-radius: 9px; background: var(--success); color: white; font-size: .68rem; font-weight: 700; }
+  .generated-link-actions { display: flex; flex: 0 0 auto; gap: 7px; }
+  .generated-link-actions button, .generated-link-actions a { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; padding: 8px 12px; border: 1px solid var(--success); border-radius: 9px; background: var(--success); color: white; font-size: .68rem; font-weight: 700; }
+  .generated-link-actions a { background: white; color: var(--success); }
   .moderation-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .moderation-card { padding: 19px; border: 1px solid var(--border); border-radius: 17px; background: var(--paper); }
   .moderation-card > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

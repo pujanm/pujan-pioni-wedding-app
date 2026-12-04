@@ -20,6 +20,15 @@ function invitationLink(request: NextRequest, token: string) {
   return `${origin}/?invite=${encodeURIComponent(token)}`;
 }
 
+function requireCanonicalOrigin(request: NextRequest) {
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+  if (!configured) return apiError("The canonical application URL is not configured.", 503);
+  if (request.nextUrl.origin.replace(/\/$/, "") !== configured) {
+    return apiError(`Generate real invitation links from ${configured}/admin.`, 409);
+  }
+  return null;
+}
+
 export async function GET(request: NextRequest) {
   if (!(await requireAdmin(request))) return apiError("Administrator access required.", 401);
 
@@ -33,6 +42,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   if (!(await requireAdmin(request))) return apiError("Administrator access required.", 401);
+  const originError = requireCanonicalOrigin(request);
+  if (originError) return originError;
 
   const parsed = invitationSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return apiError(parsed.error.issues[0]?.message ?? "Invalid invitation.");
@@ -61,6 +72,9 @@ export async function PATCH(request: NextRequest) {
 
   const supabase = createServiceClient();
   if ("regenerate" in parsed.data) {
+    const originError = requireCanonicalOrigin(request);
+    if (originError) return originError;
+
     const token = randomBytes(32).toString("base64url");
     const { data, error } = await supabase
       .from("invitations")
