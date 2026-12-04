@@ -72,6 +72,11 @@
   .hero h1 { margin-top: 14px; color: var(--plum); font-family: var(--serif); font-size: clamp(3.8rem, 7vw, 5.7rem); font-weight: 500; letter-spacing: -.055em; line-height: .94; }
   .hero h1 span { color: var(--rose); font-style: italic; font-weight: 400; }
   .hero-date { margin-top: 18px; color: var(--plum-mid); font-size: .88rem; font-weight: 600; letter-spacing: .04em; }
+  .wedding-countdown { display: inline-flex; min-width: 190px; min-height: 53px; flex-direction: column; align-items: center; justify-content: center; margin-top: 14px; padding: 8px 14px; border: 1px solid rgb(125 82 118 / 20%); border-radius: 12px; background: rgb(255 255 255 / 64%); color: var(--plum); box-shadow: 0 8px 25px rgb(74 37 69 / 5%); }
+  .wedding-countdown strong { font-size: .75rem; font-weight: 800; letter-spacing: .08em; }
+  .wedding-countdown span { margin-top: 2px; color: var(--muted); font-size: .58rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+  .countdown-live { border-color: rgb(45 107 79 / 25%); background: #edf8f2; color: var(--success); }
+  .countdown-complete { background: var(--plum-soft); }
   .guest-banner { display: inline-flex; max-width: 100%; align-items: flex-start; gap: 10px; margin-top: 28px; padding: 11px 15px; border: 1px solid rgb(74 37 69 / 13%); border-radius: 15px; background: rgb(255 255 255 / 82%); box-shadow: 0 10px 32px rgb(74 37 69 / 7%); color: var(--plum); font-size: .8rem; font-weight: 650; text-align: left; backdrop-filter: blur(12px); }
   .guest-banner > span { width: 7px; height: 7px; flex: 0 0 auto; margin-top: 6px; border-radius: 50%; background: var(--rose); }
   .guest-banner p { min-width: 0; overflow-wrap: anywhere; }

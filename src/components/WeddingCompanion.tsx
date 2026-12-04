@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HOSPITALITY_CONTACTS, VENUE } from "@/lib/constants";
+import { formatWeddingCountdown } from "@/lib/countdown";
 import { formatEventDate, formatEventTime } from "@/lib/date";
 import { downloadEventIcs } from "@/lib/ics";
 import type { WeddingEvent } from "@/types";
@@ -58,6 +59,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
   const navRef = useRef<HTMLElement>(null);
   const [activeTab, setActiveTab] = useState<Tab>("schedule");
   const [events, setEvents] = useState(initialEvents);
+  const [clock, setClock] = useState<number | null>(null);
   const [activeDate, setActiveDate] = useState("all");
   const [inviteToken, setInviteToken] = useState("");
   const [inviteState, setInviteState] = useState<InviteState>("none");
@@ -86,6 +88,27 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
     () => (activeDate === "all" ? events : events.filter((event) => dateKey(event.startsAt) === activeDate)),
     [activeDate, events],
   );
+
+  const weddingEvent = useMemo(
+    () => events.find((event) => event.slug === "wedding-ceremony"),
+    [events],
+  );
+  const countdown = useMemo(
+    () => weddingEvent && clock !== null
+      ? formatWeddingCountdown(weddingEvent.startsAt, weddingEvent.endsAt, new Date(clock))
+      : null,
+    [clock, weddingEvent],
+  );
+
+  useEffect(() => {
+    const tick = () => setClock(Date.now());
+    const initialTick = window.setTimeout(tick, 0);
+    const timer = window.setInterval(tick, 60_000);
+    return () => {
+      window.clearTimeout(initialTick);
+      window.clearInterval(timer);
+    };
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -330,6 +353,9 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
             </div>
             <h1>Pujan <span>&amp;</span> Pioni</h1>
             <p className="hero-date">February 4–5, 2027 · Sarangpur, Gujarat</p>
+            <div className={`wedding-countdown ${countdown ? `countdown-${countdown.state}` : ""}`} aria-label={countdown?.primary}>
+              {countdown ? <><strong>{countdown.primary}</strong>{countdown.secondary && <span>{countdown.secondary}</span>}</> : <span aria-hidden="true">&nbsp;</span>}
+            </div>
             <div className={`guest-banner ${inviteState === "invalid" ? "guest-banner-error" : ""}`}>
               <span aria-hidden="true" />
               <p>{inviteBanner}</p>
