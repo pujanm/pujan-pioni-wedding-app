@@ -1,3 +1,10 @@
+export const KASHTABHANJAN_HANUMANJI = {
+  name: "Shree Kashtabhanjan Dev Hanumanji Mandir",
+  image: "/images/mandir/kashtabhanjan-hanumanji.webp",
+  alt: "Shree Kashtabhanjan Dev Hanumanji Mandir in Sarangpur",
+  summary: "Gopalanand Swami, one of Bhagwan Swaminarayan's foremost sadhus, consecrated the mandir on Ashwin Vad 5, Vikram Samvat 1905. Devotees hold that darshan of the Hanumanji murti he installed brings protection and relief from troubling spiritual influences.",
+} as const;
+
 export const SARANGPUR_ATTRACTIONS = [
   {
     name: "Yagnapurush Smruti Mandir",

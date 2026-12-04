@@ -2,6 +2,7 @@ import Image from "next/image";
 import {
   AARTI_TIMES,
   DARSHAN_WINDOWS,
+  KASHTABHANJAN_HANUMANJI,
   OFFICIAL_ATTRACTIONS_URL,
   OFFICIAL_TIMINGS_URL,
   SARANGPUR_ATTRACTIONS,
@@ -93,7 +94,7 @@ export function MandirGuide() {
       <section className="mandir-attractions" aria-labelledby="mandir-attractions-title">
         <div className="section-heading split-heading">
           <div><p className="section-kicker">While you are here</p><h3 id="mandir-attractions-title">Places of significance</h3><p>Open each card for a concise introduction.</p></div>
-          <span className="attraction-count">{SARANGPUR_ATTRACTIONS.length} places</span>
+          <span className="attraction-count">{SARANGPUR_ATTRACTIONS.length + 1} places</span>
         </div>
         <div className="attraction-grid">
           {SARANGPUR_ATTRACTIONS.map((attraction, index) => (
@@ -108,6 +109,22 @@ export function MandirGuide() {
             </article>
           ))}
         </div>
+
+        <article className="hanuman-feature hanuman-feature-attraction">
+          <div className="hanuman-feature-image">
+            <Image
+              src={KASHTABHANJAN_HANUMANJI.image}
+              alt={KASHTABHANJAN_HANUMANJI.alt}
+              fill
+              sizes="(max-width: 760px) calc(100vw - 24px), 430px"
+            />
+          </div>
+          <div className="hanuman-feature-copy">
+            <p className="card-label">A revered Sarangpur landmark · 15</p>
+            <h3>{KASHTABHANJAN_HANUMANJI.name}</h3>
+            <p>{KASHTABHANJAN_HANUMANJI.summary}</p>
+          </div>
+        </article>
       </section>
 
       <footer className="mandir-sources">

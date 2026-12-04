@@ -161,6 +161,14 @@
   .significance-grid span { color: var(--rose); font-family: var(--serif); font-size: .8rem; }
   .significance-grid h4 { margin-top: 18px; color: var(--plum); font-family: var(--serif); font-size: 1.15rem; font-weight: 500; }
   .significance-grid p { margin-top: 7px; color: var(--muted); font-size: .72rem; line-height: 1.6; }
+  .hanuman-feature { display: grid; grid-template-columns: .95fr 1.05fr; overflow: hidden; border-radius: 24px; background: var(--plum); box-shadow: var(--shadow); }
+  .hanuman-feature-attraction { margin-top: 18px; }
+  .hanuman-feature-image { position: relative; min-height: 330px; background: var(--plum-dark); }
+  .hanuman-feature-image img { object-fit: cover; object-position: 50% 52%; }
+  .hanuman-feature-copy { align-self: center; padding: 32px; }
+  .hanuman-feature-copy .card-label { color: rgb(255 255 255 / 66%); }
+  .hanuman-feature-copy h3 { margin-top: 7px; color: white; font-family: var(--serif); font-size: 1.75rem; font-weight: 500; line-height: 1.16; }
+  .hanuman-feature-copy > p:last-child { margin-top: 13px; color: rgb(255 255 255 / 82%); font-size: .82rem; line-height: 1.7; }
   .timing-count, .attraction-count { display: inline-flex; min-height: 36px; align-items: center; margin-bottom: 4px; padding: 7px 11px; border-radius: 999px; background: var(--plum-soft); color: var(--plum); font-size: .64rem; font-weight: 750; white-space: nowrap; }
   .timing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .timing-card { padding: 20px; border: 1px solid var(--border); border-radius: 20px; background: var(--paper); }
@@ -421,6 +429,9 @@
     .mandir-feature-image { min-height: 250px; }
     .mandir-feature-copy { padding: 23px; }
     .significance-grid, .timing-grid, .attraction-grid { grid-template-columns: 1fr; }
+    .hanuman-feature { grid-template-columns: 1fr; }
+    .hanuman-feature-image { min-height: 250px; }
+    .hanuman-feature-copy { padding: 23px; }
     .timing-card-compact { align-items: flex-start; flex-direction: column; }
     .attraction-card details > p { padding-left: 16px; }
     .travel-grid, .contact-list { grid-template-columns: 1fr; }

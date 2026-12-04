@@ -43,3 +43,10 @@
 - File: `public/images/mandir-visit.webp` (1410×700, metadata-free WebP). The original JPEG is kept as `mandir-visit.jpg` in this folder and excluded from Git.
 - Source URL: https://www.baps.org/Data/Sites/1/Media/LocationImages/Activities/145_264770_0%20MANDIR%20VISIT.jpg
 - Chosen by the site owner. Shows the mandir from above with courtyards, gardens, and visitors.
+
+## Featured nearby shrine: Kashtabhanjan Dev Hanumanji Mandir
+
+- App asset: `kashtabhanjan-hanumanji.webp` (metadata-free WebP).
+- Local authorized source download: `kashtabhanjan-hanumanji.jpg` (excluded from Git deployment).
+- Source URL: https://static.wn.baps-apps.org/photo%2Fwebnext%2F2026%2F196%2Fdocument%2FLOCAL-5%2Fdisplay%2FSarangpur_Hanuman_Mandir_display-1785233268784.jpg
+- Permission: the site owner reports that BAPS granted permission to use official images.
