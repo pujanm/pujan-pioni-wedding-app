@@ -425,6 +425,7 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
             <div className="overview-stats">
               <article><span>Events</span><strong>{events.length}</strong><small>Published schedule items</small></article>
               <article><span>Invitations</span><strong>{invitations.filter((item) => item.enabled).length}</strong><small>{invitations.length} total links</small></article>
+              <article><span>Invited capacity</span><strong>{invitations.filter((item) => item.enabled).reduce((total, item) => total + item.max_party_size, 0)}</strong><small>Maximum guests across enabled links</small></article>
               <article><span>RSVPs</span><strong>{rsvps.length}</strong><small>{rsvps.filter((item) => item.status === "attending").length} attending responses</small></article>
               <article><span>Expected guests</span><strong>{rsvps.filter((item) => item.status === "attending").reduce((total, item) => total + item.guestCount, 0)}</strong><small>Across attending families</small></article>
               <article><span>Blessings</span><strong>{blessings.filter((item) => item.status === "approved").length}</strong><small>{blessings.filter((item) => item.status === "hidden").length} hidden</small></article>
@@ -456,6 +457,7 @@ export function AdminDashboard({ authConfigured }: { authConfigured: boolean }) 
         {!loading && section === "invitations" && (
           <section>
             <div className="admin-section-heading"><div><p className="section-kicker">Personal guest links</p><h2>Invitations</h2><p>Links are stored as secure hashes. A lost link can be replaced, which immediately invalidates the previous one.</p></div></div>
+            <div className="invitation-capacity"><strong>{invitations.filter((item) => item.enabled).reduce((total, item) => total + item.max_party_size, 0)}</strong><span>maximum guests invited across {invitations.filter((item) => item.enabled).length} enabled invitations</span></div>
             <form className="invitation-creator" onSubmit={createInvitation}>
               <label><span>Guest / family name</span><input name="guestName" required minLength={2} maxLength={120} placeholder="Rajesh Mehta and Family" /></label>
               <label><span>Maximum party size</span><input name="maxPartySize" type="number" min="1" max="30" defaultValue="6" required /></label>

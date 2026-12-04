@@ -258,7 +258,7 @@
   .admin-nav button.active { border-color: var(--plum); color: var(--plum); }
   .admin-content { width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: 38px 0 70px; }
   .admin-section-heading { margin-bottom: 24px; }
-  .overview-stats { display: grid; grid-template-columns: repeat(5, 1fr); margin-bottom: 20px; gap: 12px; }
+  .overview-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 20px; gap: 12px; }
   .overview-stats article { padding: 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--paper); }
   .overview-stats span, .overview-panel-heading span { color: var(--plum-mid); font-size: .6rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
   .overview-stats strong { display: block; margin-top: 6px; color: var(--plum); font-family: var(--serif); font-size: 2rem; font-weight: 500; line-height: 1; }
@@ -284,6 +284,9 @@
   .admin-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
   .admin-form-grid .full-field { grid-column: 1 / -1; }
   .admin-form-grid .menu-field { padding: 14px; border: 1px solid #dac7d5; border-radius: 14px; background: var(--plum-pale); }
+  .invitation-capacity { display: flex; align-items: baseline; margin-bottom: 14px; padding: 14px 16px; gap: 9px; border: 1px solid rgb(45 107 79 / 20%); border-radius: 14px; background: #edf8f2; }
+  .invitation-capacity strong { color: var(--success); font-family: var(--serif); font-size: 2rem; font-weight: 500; line-height: 1; }
+  .invitation-capacity span { color: var(--muted); font-size: .7rem; }
   .invitation-creator { display: grid; grid-template-columns: 1.5fr .6fr auto; align-items: end; margin-bottom: 18px; padding: 20px; gap: 14px; border: 1px solid var(--border); border-radius: 18px; background: var(--paper); }
   .generated-link { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding: 14px 16px; gap: 15px; border: 1px solid rgb(45 107 79 / 25%); border-radius: 13px; background: #edf8f2; }
   .generated-link strong { color: var(--success); font-size: .72rem; }
