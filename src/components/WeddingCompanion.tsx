@@ -242,7 +242,14 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
   function switchTab(tab: Tab) {
     setActiveTab(tab);
     window.requestAnimationFrame(() => {
-      navRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.requestAnimationFrame(() => {
+        const panel = document.getElementById(`panel-${tab}`);
+        if (!panel) return;
+        const navHeight = navRef.current?.offsetHeight ?? 0;
+        const top = panel.getBoundingClientRect().top + window.scrollY - navHeight - 12;
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+        window.scrollTo({ top: Math.max(0, top), behavior });
+      });
     });
   }
 
