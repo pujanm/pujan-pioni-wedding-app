@@ -8,5 +8,6 @@ coverage/
 *.log
 *.tsbuildinfo
 public/images/*.jpg
+public/images/mandir/*.jpg
 .DS_Store
 .vercel/

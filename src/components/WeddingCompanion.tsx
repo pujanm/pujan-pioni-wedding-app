@@ -3,16 +3,18 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HOSPITALITY_CONTACTS, VENUE } from "@/lib/constants";
 import { formatWeddingCountdown } from "@/lib/countdown";
+import { MandirGuide } from "@/components/MandirGuide";
 import { formatEventDate, formatEventTime } from "@/lib/date";
 import { downloadEventIcs } from "@/lib/ics";
 import type { WeddingEvent } from "@/types";
 
-type Tab = "schedule" | "travel" | "rsvp";
+type Tab = "schedule" | "travel" | "mandir" | "rsvp";
 type InviteState = "none" | "checking" | "valid" | "invalid" | "unavailable";
 
 const TAB_ITEMS: ReadonlyArray<readonly [Tab, string, string]> = [
   ["schedule", "Schedule", "◷"],
   ["travel", "Travel", "⌖"],
+  ["mandir", "Mandir", "✦"],
   ["rsvp", "RSVP", "✓"],
 ];
 
@@ -529,6 +531,16 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
               })}
             </div>
           </div>
+        </section>
+
+        <section
+          id="panel-mandir"
+          role="tabpanel"
+          aria-labelledby="tab-mandir"
+          hidden={activeTab !== "mandir"}
+          className="panel"
+        >
+          <MandirGuide />
         </section>
 
         <section

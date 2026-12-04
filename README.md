@@ -7,7 +7,7 @@ See [`ARCHITECTURE.md`](ARCHITECTURE.md) for system, data-flow, authentication, 
 ## Included
 
 - Installable PWA with offline access to previously opened public pages
-- Public schedule, sattvik dining menus, attire, travel, and hospitality details
+- Public schedule, sattvik dining menus, attire, travel, hospitality, and a visual Sarangpur Mandir guide
 - Live schedule refresh every 60 seconds
 - Private family invitation links
 - RSVP validation, duplicate-safe updates, and durable digital guest passes that reload from the invitation link

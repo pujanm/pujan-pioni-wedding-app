@@ -83,6 +83,7 @@ The following content is intentionally anonymous:
 
 - Wedding names and date
 - Schedule, venues, attire and dining menus
+- Sarangpur Mandir significance, authorized attraction images, darshan and aarti timings
 - Travel and hospitality information
 - Administrator-approved or automatically published opt-in blessings
 - PWA manifest, icons and offline page
@@ -379,6 +380,7 @@ flowchart LR
 | Concern | Primary files |
 |---|---|
 | Guest UI | `src/components/WeddingCompanion.tsx` |
+| Mandir visitor guide | `src/components/MandirGuide.tsx`, `src/lib/sarangpur.ts`, `public/images/mandir/` |
 | Admin UI | `src/components/AdminDashboard.tsx` |
 | Auth callback handling | `src/components/AuthSessionBridge.tsx` |
 | Public APIs | `src/app/api/events`, `invite`, `rsvp`, `blessings` |
