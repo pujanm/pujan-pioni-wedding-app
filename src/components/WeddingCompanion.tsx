@@ -277,7 +277,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
     const payload = {
       guestName: String(formData.get("guestName") ?? "").trim(),
       phone: String(formData.get("phone") ?? "").trim(),
-      guestCount: Number(formData.get("guestCount") ?? 1),
+      guestCount: Number(formData.get("guestCount") ?? 0),
       status: rsvpStatus,
       eventIds: rsvpStatus === "attending" ? selectedEventIds : [],
       notes: String(formData.get("notes") ?? "").trim(),
@@ -595,7 +595,7 @@ export function WeddingCompanion({ initialEvents, backendConfigured }: WeddingCo
 
                 {rsvpStatus === "attending" && (
                   <>
-                    <label className="select-label"><span>Number of guests</span><select name="guestCount" defaultValue={confirmation?.guestCount || Math.min(2, maxPartySize)}>{Array.from({ length: maxPartySize }, (_, index) => index + 1).map((count) => <option value={count} key={count}>{count} {count === 1 ? "guest" : "guests"}</option>)}</select><small>This invitation allows up to {maxPartySize} guests.</small></label>
+                    <label className="select-label"><span>Number of guests *</span><select name="guestCount" defaultValue={confirmation?.guestCount ? String(confirmation.guestCount) : ""} required><option value="" disabled>Select number of guests</option>{Array.from({ length: maxPartySize }, (_, index) => index + 1).map((count) => <option value={count} key={count}>{count} {count === 1 ? "guest" : "guests"}</option>)}</select><small>This invitation allows up to {maxPartySize} guests.</small></label>
                     <fieldset className="events-fieldset"><legend>Events attending</legend><div className="event-choices">{events.map((weddingEvent) => (
                       <label key={weddingEvent.id}><input type="checkbox" checked={selectedEventIds.includes(weddingEvent.id)} onChange={(change) => setSelectedEventIds((current) => change.target.checked ? [...current, weddingEvent.id] : current.filter((id) => id !== weddingEvent.id))} /><span><b>{weddingEvent.title}</b><small>{formatEventDate(weddingEvent.startsAt)} · {formatEventTime(weddingEvent.startsAt, weddingEvent.endsAt)}</small></span></label>
                     ))}</div></fieldset>
