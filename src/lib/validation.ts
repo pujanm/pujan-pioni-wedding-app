@@ -11,7 +11,7 @@ export const rsvpSchema = z
       .trim()
       .max(24)
       .refine((value) => !value || /^[+()\d\s-]+$/.test(value), "Enter a valid phone number"),
-    guestCount: z.coerce.number().int().min(1).max(30),
+    guestCount: z.coerce.number().int().min(0).max(30),
     status: z.enum(["attending", "declined"]),
     eventIds: z.array(z.uuid()).max(20),
     notes: z.string().trim().max(1000).default(""),
@@ -23,6 +23,13 @@ export const rsvpSchema = z
         code: "custom",
         path: ["phone"],
         message: "Enter a phone number when attending",
+      });
+    }
+    if (value.status === "attending" && value.guestCount < 1) {
+      context.addIssue({
+        code: "custom",
+        path: ["guestCount"],
+        message: "Select the number of guests attending",
       });
     }
   })

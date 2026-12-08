@@ -27,6 +27,23 @@ describe("RSVP validation", () => {
     expect(result.guestCount).toBe(0);
   });
 
+  it("accepts the decline form payload, which sends no guest count", () => {
+    const result = rsvpSchema.parse({
+      ...basePayload,
+      status: "declined",
+      phone: "",
+      guestCount: 0,
+      eventIds: [],
+    });
+    expect(result.guestCount).toBe(0);
+  });
+
+  it("requires at least one guest when attending", () => {
+    const result = rsvpSchema.safeParse({ ...basePayload, guestCount: 0 });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe("Select the number of guests attending");
+  });
+
   it("supports larger family invitations up to thirty guests", () => {
     expect(rsvpSchema.safeParse({ ...basePayload, guestCount: 30 }).success).toBe(true);
     expect(rsvpSchema.safeParse({ ...basePayload, guestCount: 31 }).success).toBe(false);
